@@ -25,6 +25,7 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 using System;
 using System.IO;
+using System.Linq;
 using VDS.RDF.Nodes;
 using Xunit;
 using VDS.RDF.Parsing;
@@ -105,5 +106,32 @@ public class SparqlNewFunctions
         IValuedNode resultNode = rand.Accept(processor, context, 0);
         IValuedNode repeatResultNode = rand.Accept(processor, context, 0);
         Assert.Same(resultNode, repeatResultNode);
+    }
+
+    [Theory]
+    [InlineData("ENCODE_FOR_URI", "\"Los Angeles\"", "Los%20Angeles")]
+    [InlineData("ENCODE_FOR_URI", "\"Los Angeles\"@en", "Los%20Angeles")]
+    [InlineData("ENCODE_FOR_URI", "\"Los Angeles\"^^<http://www.w3.org/2001/XMLSchema#string>", "Los%20Angeles")]
+    [InlineData("ENCODE_FOR_URI", "\"~bébé\"", "~b%C3%A9b%C3%A9")]
+    [InlineData("ENCODE_FOR_URI", "\"A-Za-z0-9-_.~\"", "A-Za-z0-9-_.~")]
+    [InlineData("fn:encode-for-uri", "\"Los Angeles\"", "Los%20Angeles")]
+    [InlineData("fn:encode-for-uri", "\"~bébé\"", "~b%C3%A9b%C3%A9")]
+    [InlineData("fn:encode-for-uri", "\"A-Za-z0-9-_.~\"", "A-Za-z0-9-_.~")]
+    public void SparqlFunctionsEncodeForUri(string function, string argument, string expectedValue)
+    {
+        var parser = new SparqlQueryParser();
+        var query = parser.ParseFromString($$"""
+            PREFIX fn: <http://www.w3.org/2005/xpath-functions#>
+
+            SELECT ?actual {
+                BIND({{function}}({{argument}}) AS ?actual)
+            }
+            """);
+        var processor = new LeviathanQueryProcessor(new TripleStore());
+        var results = (SparqlResultSet)processor.ProcessQuery(query);
+        var actual = results.Single()["actual"];
+        var expected = new LiteralNode(expectedValue);
+
+        Assert.Equal(expected, actual);
     }
 }
