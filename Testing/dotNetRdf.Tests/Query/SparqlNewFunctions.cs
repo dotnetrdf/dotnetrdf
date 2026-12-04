@@ -112,10 +112,14 @@ public class SparqlNewFunctions
     [InlineData("ENCODE_FOR_URI", "\"Los Angeles\"", "Los%20Angeles")]
     [InlineData("ENCODE_FOR_URI", "\"Los Angeles\"@en", "Los%20Angeles")]
     [InlineData("ENCODE_FOR_URI", "\"Los Angeles\"^^<http://www.w3.org/2001/XMLSchema#string>", "Los%20Angeles")]
+    [InlineData("ENCODE_FOR_URI", "\"a b/c:d\"", "a%20b%2Fc%3Ad")]
     [InlineData("ENCODE_FOR_URI", "\"~bébé\"", "~b%C3%A9b%C3%A9")]
+    [InlineData("ENCODE_FOR_URI", "\"?x=1&y=#z\"", "%3Fx%3D1%26y%3D%23z")]
     [InlineData("ENCODE_FOR_URI", "\"A-Za-z0-9-_.~\"", "A-Za-z0-9-_.~")]
     [InlineData("fn:encode-for-uri", "\"Los Angeles\"", "Los%20Angeles")]
+    [InlineData("fn:encode-for-uri", "\"a b/c:d\"", "a%20b%2Fc%3Ad")]
     [InlineData("fn:encode-for-uri", "\"~bébé\"", "~b%C3%A9b%C3%A9")]
+    [InlineData("fn:encode-for-uri", "\"?x=1&y=#z\"", "%3Fx%3D1%26y%3D%23z")]
     [InlineData("fn:encode-for-uri", "\"A-Za-z0-9-_.~\"", "A-Za-z0-9-_.~")]
     public void SparqlFunctionsEncodeForUri(string function, string argument, string expectedValue)
     {
