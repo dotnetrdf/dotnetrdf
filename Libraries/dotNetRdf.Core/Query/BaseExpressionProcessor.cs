@@ -1750,7 +1750,7 @@ abstract internal class BaseExpressionProcessor<TContext, TBinding>
     public virtual IValuedNode ProcessEncodeForUriFunction(EncodeForUriFunction encodeForUri, TContext context, TBinding binding)
     {
         return ProcessUnaryStringFunction(encodeForUri, context, binding,
-            stringLit => new StringNode(Uri.EscapeUriString(stringLit.Value)));
+            stringLit => new StringNode(Uri.EscapeDataString(stringLit.Value)));
     }
 
     public virtual IValuedNode ProcessLangFunction(LangFunction lang, TContext context, TBinding binding)
@@ -3096,7 +3096,7 @@ abstract internal class BaseExpressionProcessor<TContext, TBinding>
     public virtual IValuedNode ProcessEncodeForUriFunction(Expressions.Functions.XPath.String.EncodeForUriFunction encodeForUri, TContext context, TBinding binding)
     {
         return ProcessUnaryStringFunction(encodeForUri, context, binding,
-            stringLit => new StringNode(Uri.EscapeUriString(stringLit.Value),
+            stringLit => new StringNode(Uri.EscapeDataString(stringLit.Value),
                 UriFactory.Create(XmlSpecsHelper.XmlSchemaDataTypeString)));
     }
 
