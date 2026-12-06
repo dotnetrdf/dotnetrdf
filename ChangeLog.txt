@@ -13,6 +13,7 @@ BREAKING: The blank node mapper now validates a given prefix, uses it when valid
 FIX: Fix EXISTS intermittently being true over a cross product whose FILTER removes every row. This was caused by concurrent removals from a partitioned multiset in the Leviathan Query Processor. Thanks to @langsamu for the fix (#916).
 FIX: Fix concurrent indexing by independent Lucene full-text indexers failing with a CryptographicException because a single SHA256 instance was shared across all indexers in dotNetRdf.Query.FullText. Hash values are unchanged, so existing indexes remain compatible (#913).
 ENHANCEMENT: `WrapperNode` now implements `IGraphLiteralNode`, delegating `SubGraph` to the wrapped node. Thanks to @langsamu for the fix (#915).
+BREAKING: `ENCODE_FOR_URI` and `fn:encode-for-uri` now return a simple literal and percent-encode all characters except `A-Za-z0-9-_.~`, as the specification requires. Previously `ENCODE_FOR_URI` returned an empty literal with the encoded text as its language tag, and both functions left reserved characters such as `/`, `:` and `?` unencoded. Thanks to @hyperthunk for the report and @langsamu for the fix (#928).
 
 3.5.3
 -----
