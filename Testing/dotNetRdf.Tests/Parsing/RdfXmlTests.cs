@@ -390,6 +390,21 @@ namespace VDS.RDF.Parsing;
         Assert.True(diff12.AreEqual);
     }
 
+    [Theory]
+    [InlineData(RdfXmlParserMode.DOM)]
+    [InlineData(RdfXmlParserMode.Streaming)]
+    public void ItPreservesWhitespaceInRdfParseTypeLiteral(RdfXmlParserMode parserMode)
+    {
+        const string rdfXml = """<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:ex="http://example.org/"><rdf:Description rdf:about="http://example.org/s"><ex:p rdf:parseType="Literal"><root> </root></ex:p></rdf:Description></rdf:RDF>""";
+
+        var g = new Graph();
+        g.LoadFromString(rdfXml, new RdfXmlParser(parserMode));
+
+        var literal = Assert.IsAssignableFrom<ILiteralNode>(Assert.Single(g.Triples).Object);
+        Assert.Equal("<root> </root>", literal.Value);
+        Assert.Equal(RdfSpecsHelper.RdfXmlLiteral, literal.DataType.AbsoluteUri);
+    }
+
 	    [Theory]
 	    [InlineData(RdfXmlParserMode.Streaming)]
 	    [InlineData(RdfXmlParserMode.DOM)]
