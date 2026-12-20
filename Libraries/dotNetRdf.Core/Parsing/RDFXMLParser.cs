@@ -116,7 +116,6 @@ public class RdfXmlParser
         ConformanceLevel = ConformanceLevel.Document,
         IgnoreComments = true,
         IgnoreProcessingInstructions = true,
-        IgnoreWhitespace = true,
     };
 
     #endregion
@@ -237,7 +236,7 @@ public class RdfXmlParser
             if (_mode == RdfXmlParserMode.DOM)
             {
                 // Load XML from Stream
-                var doc = new XmlDocument();
+                var doc = new XmlDocument { PreserveWhitespace = true };
                 var reader = XmlReader.Create(input, XmlReaderSettings);
                 doc.Load(reader);
 
