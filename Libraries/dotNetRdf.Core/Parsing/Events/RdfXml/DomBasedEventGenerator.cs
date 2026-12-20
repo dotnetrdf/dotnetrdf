@@ -449,6 +449,7 @@ public class DomBasedEventGenerator : IRdfXmlPreProcessingEventGenerator
             case XmlNodeType.Comment:
             case XmlNodeType.Text:
             case XmlNodeType.ProcessingInstruction:
+            case XmlNodeType.Whitespace:
                 return true;
             default:
                 return false;
