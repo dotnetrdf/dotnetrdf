@@ -14,6 +14,7 @@ FIX: Fix EXISTS intermittently being true over a cross product whose FILTER remo
 FIX: Fix concurrent indexing by independent Lucene full-text indexers failing with a CryptographicException because a single SHA256 instance was shared across all indexers in dotNetRdf.Query.FullText. Hash values are unchanged, so existing indexes remain compatible (#913).
 ENHANCEMENT: `WrapperNode` now implements `IGraphLiteralNode`, delegating `SubGraph` to the wrapped node. Thanks to @langsamu for the fix (#915).
 BREAKING: `ENCODE_FOR_URI` and `fn:encode-for-uri` now return a simple literal and percent-encode all characters except `A-Za-z0-9-_.~`, as the specification requires. Previously `ENCODE_FOR_URI` returned an empty literal with the encoded text as its language tag, and both functions left reserved characters such as `/`, `:` and `?` unencoded. Thanks to @hyperthunk for the report and @langsamu for the fix (#928).
+BREAKING: The RDF/XML parser now preserves whitespace in `rdf:parseType="Literal"` content in both DOM and Streaming modes. Previously whitespace-only text nodes were dropped. Thanks to @lbehal for the report and @langsamu for the fix (#931).
 
 3.5.3
 -----
