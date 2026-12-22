@@ -2557,6 +2557,12 @@ public class LeviathanQueryProcessor
                         {
                             INode subj = path.PathStart.Bind(s);
                             INode obj = path.PathEnd.Bind(s);
+                            if (subj == null || !subj.Equals(obj) ||
+                                !(context.Data.GetTriplesWithSubject(subj).Any() || context.Data.GetTriplesWithObject(subj).Any()))
+                            {
+                                continue;
+                            }
+
                             ISet x = new Set();
                             if (path.PathStart.Accepts(context, subj, x))
                             {
