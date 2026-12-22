@@ -455,37 +455,31 @@ internal class LeviathanAggregateProcessor : ISparqlAggregateProcessor<IValuedNo
         var ids = bindings.ToList();
         var output = new StringBuilder();
         var values = new HashSet<string>();
+        var previousId = -1;
         for (var i = 0; i < ids.Count; i++)
         {
+            string temp;
+            var valid = true;
             try
             {
-                var temp = valueFunc(ids[i]);
-
-                // Apply DISTINCT modifer if required
-                if (distinct)
-                {
-                    if (values.Contains(temp))
-                    {
-                        continue;
-                    }
-                    else
-                    {
-                        values.Add(temp);
-                    }
-                }
-                output.Append(temp);
+                temp = valueFunc(ids[i]);
             }
             catch (RdfQueryException)
             {
-                output.Append(string.Empty);
+                temp = string.Empty;
+                valid = false;
+            }
+
+            // Apply DISTINCT modifer if required
+            if (valid && distinct && !values.Add(temp))
+            {
+                continue;
             }
 
             // Append Separator if required
-            if (i < ids.Count - 1)
-            {
-                var sep = sepFunc(ids[i]);
-                output.Append(sep);
-            }
+            if (previousId >= 0) output.Append(sepFunc(previousId));
+            output.Append(temp);
+            previousId = ids[i];
         }
 
         return new StringNode(output.ToString(), context.UriFactory.Create(XmlSpecsHelper.XmlSchemaDataTypeString));

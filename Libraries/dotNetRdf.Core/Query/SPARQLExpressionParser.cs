@@ -1441,8 +1441,7 @@ class SparqlExpressionParser
 
             case Token.SAMPLE:
                 // SAMPLE Aggregate
-                if (distinct) throw new RdfParseException("DISTINCT modifier is not valid for the SAMPLE aggregate");
-                return new AggregateTerm(new SampleAggregate(aggExpr));
+                return new AggregateTerm(new SampleAggregate(aggExpr, distinct));
 
             case Token.SUM:
                 // SUM Aggregate

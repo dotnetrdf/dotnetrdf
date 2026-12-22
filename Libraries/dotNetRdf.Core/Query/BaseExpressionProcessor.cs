@@ -1868,12 +1868,17 @@ abstract internal class BaseExpressionProcessor<TContext, TBinding>
         var text = lit.Value;
         var output = Regex.Replace(text, findPattern, replacePattern, options);
 
+        if (!lit.Language.Equals(string.Empty))
+        {
+            return new StringNode(output, lit.Language);
+        }
+
         if (lit.DataType != null)
         {
             return new StringNode(output, lit.DataType);
         }
 
-        return !lit.Language.Equals(string.Empty) ? new StringNode(output, lit.Language) : new StringNode(output);
+        return new StringNode(output);
     }
 
     public virtual IValuedNode ProcessStrAfterFunction(StrAfterFunction strAfter, TContext context, TBinding binding)
@@ -1894,13 +1899,13 @@ abstract internal class BaseExpressionProcessor<TContext, TBinding>
             var startIndex = input.Value.IndexOf(starts.Value, StringComparison.InvariantCulture) + starts.Value.Length;
             var resultValue = startIndex >= input.Value.Length ? string.Empty : input.Value.Substring(startIndex);
 
-            if (datatype != null)
-            {
-                return new StringNode(resultValue, datatype);
-            }
-            else if (!lang.Equals(string.Empty))
+            if (!lang.Equals(string.Empty))
             {
                 return new StringNode(resultValue, lang);
+            }
+            else if (datatype != null)
+            {
+                return new StringNode(resultValue, datatype);
             }
             else
             {
@@ -1942,13 +1947,13 @@ abstract internal class BaseExpressionProcessor<TContext, TBinding>
             var endIndex = input.Value.IndexOf(ends.Value, StringComparison.InvariantCulture);
             var resultValue = endIndex == 0 ? string.Empty : input.Value.Substring(0, endIndex);
 
-            if (datatype != null)
-            {
-                return new StringNode(resultValue, datatype);
-            }
-            else if (!lang.Equals(string.Empty))
+            if (!lang.Equals(string.Empty))
             {
                 return new StringNode(resultValue, lang);
+            }
+            else if (datatype != null)
+            {
+                return new StringNode(resultValue, datatype);
             }
             else
             {
@@ -2683,7 +2688,20 @@ abstract internal class BaseExpressionProcessor<TContext, TBinding>
             case NodeType.Literal:
                 // See if the value can be cast
                 if (n is LongNode) return n;
-                if (n is DecimalNode || n is DoubleNode || n is FloatNode) return new LongNode(n.AsInteger());
+                if (n is DecimalNode or DoubleNode or FloatNode)
+                {
+                    try
+                    {
+                        var value = n is DecimalNode
+                            ? Convert.ToInt64(decimal.Truncate(n.AsDecimal()))
+                            : Convert.ToInt64(Math.Truncate(n.AsDouble()));
+                        return new LongNode(value);
+                    }
+                    catch (OverflowException)
+                    {
+                        throw new RdfQueryException("Cannot cast the numeric value to a xsd:integer");
+                    }
+                }
                 if (n is BooleanNode) return new LongNode(n.AsBoolean() ? 1 : 0);
                 
                 var lit = (ILiteralNode)n;

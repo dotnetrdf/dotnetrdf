@@ -34,6 +34,7 @@ using VDS.RDF.Parsing.Tokens;
 using VDS.RDF.Query;
 using VDS.RDF.Query.Aggregates;
 using VDS.RDF.Query.Expressions;
+using VDS.RDF.Query.Expressions.Conditional;
 using VDS.RDF.Query.Expressions.Functions.Sparql.Boolean;
 using VDS.RDF.Query.Expressions.Primary;
 using VDS.RDF.Query.Filters;
@@ -3149,6 +3150,17 @@ public class SparqlQueryParser
     {
         if (SyntaxMode == SparqlQuerySyntax.Sparql_1_0) throw new RdfParseException("HAVING clauses are not supported in SPARQL 1.0");
         // HAVING Keyword has already been discarded
+        ISparqlExpression havingExpr = ParseHavingCondition(context);
+        while (context.Tokens.Peek().TokenType == Token.LEFTBRACKET)
+        {
+            havingExpr = new AndExpression(havingExpr, ParseHavingCondition(context));
+        }
+
+        context.Query.Having = new UnaryExpressionFilter(havingExpr);
+    }
+
+    private ISparqlExpression ParseHavingCondition(SparqlQueryParserContext context)
+    {
         IToken next = context.Tokens.Peek();
         ISparqlExpression havingExpr;
 
@@ -3256,8 +3268,8 @@ public class SparqlQueryParser
 
         // Set the Having Clause of the Group By
         // For Leviathan we can just wrap in a standard Unary Expression Filter
-        context.Query.Having = new UnaryExpressionFilter(havingExpr);
-   }
+        return havingExpr;
+    }
 
     private void TryParseLimitOffsetClause(SparqlQueryParserContext context)
     {

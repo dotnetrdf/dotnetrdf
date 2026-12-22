@@ -42,6 +42,9 @@ public class SampleAggregate
     public SampleAggregate(ISparqlExpression expr)
         : base(expr) { }
 
+    public SampleAggregate(ISparqlExpression expr, bool distinct)
+        : base(expr, distinct) { }
+
 
     /// <inheritdoc />
     public override TResult Accept<TResult, TContext, TBinding>(ISparqlAggregateProcessor<TResult, TContext, TBinding> processor, TContext context,
